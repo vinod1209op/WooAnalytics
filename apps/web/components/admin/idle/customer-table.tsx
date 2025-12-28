@@ -5,104 +5,62 @@ import { Fragment, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { IdleCustomer } from '@/hooks/useInactiveCustomers';
+import type { GhlCustomer } from '@/hooks/useGhlCustomers';
+import { formatDate, formatMoney, formatPoints, formatPhone, nameFromEmail } from '@/lib/formatters';
 
-function formatDate(value: string | null) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(+d)) return value;
-  return d.toLocaleDateString();
-}
-
-function formatMoney(value: number | null) {
-  if (value == null || Number.isNaN(value)) return '—';
-  return `$${value.toFixed(2)}`;
-}
-
-function formatPhone(value: string | null) {
-  if (!value) return '—';
-  const raw = value.trim();
-  if (!raw) return '—';
-  const digits = raw.replace(/\D/g, '');
-  if (!digits) return raw;
-  if (digits.length === 10) {
-    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-  }
-  if (digits.length === 11 && digits.startsWith('1')) {
-    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
-  }
-  if (digits.length < 10) {
-    return `+1 ${digits}`;
-  }
-  return `+${digits}`;
-}
-
-type SortKey = 'id' | 'name' | 'email' | 'orderTotal' | 'risk';
+type SortKey = 'name' | 'email' | 'joined' | 'lastActive' | 'orders' | 'spend';
 type SortDir = 'asc' | 'desc';
 
 export function CustomerTable({
   rows,
   loading,
-  segmentCounts,
 }: {
-  rows: IdleCustomer[];
+  rows: GhlCustomer[];
   loading: boolean;
-  segmentCounts?: Record<string, number>;
 }) {
   const hasData = rows.length > 0;
-  const columnCount = 7;
-  const [sortKey, setSortKey] = useState<SortKey>('risk');
+  const columnCount = 8;
+  const [sortKey, setSortKey] = useState<SortKey>('lastActive');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
   const sortedRows = useMemo(() => {
     const list = [...rows];
-    const compare = (a: IdleCustomer, b: IdleCustomer) => {
-      const num = (value: number | null | undefined) =>
-        value == null || Number.isNaN(value) ? null : value;
-      const str = (value: string | null | undefined) =>
-        (value ?? '').toString().toLowerCase();
+    const num = (value: number | null | undefined) =>
+      value == null || Number.isNaN(value) ? null : value;
+    const str = (value: string | null | undefined) =>
+      (value ?? '').toString().toLowerCase();
+    const dateVal = (value: string | null | undefined) =>
+      value ? new Date(value).getTime() : 0;
 
+    const compare = (a: GhlCustomer, b: GhlCustomer) => {
       let cmp = 0;
       switch (sortKey) {
-        case 'id': {
-          cmp = (num(a.customerId) ?? -1) - (num(b.customerId) ?? -1);
+        case 'name':
+          cmp = str(a.name || nameFromEmail(a.email)).localeCompare(
+            str(b.name || nameFromEmail(b.email))
+          );
           break;
-        }
-        case 'name': {
-          cmp = str(a.name).localeCompare(str(b.name));
-          break;
-        }
-        case 'email': {
+        case 'email':
           cmp = str(a.email).localeCompare(str(b.email));
           break;
-        }
-        case 'orderTotal': {
-          const aTotal = num(a.lastOrderTotal);
-          const bTotal = num(b.lastOrderTotal);
-          if (aTotal == null && bTotal == null) cmp = 0;
-          else if (aTotal == null) cmp = 1;
-          else if (bTotal == null) cmp = -1;
-          else cmp = aTotal - bTotal;
+        case 'joined':
+          cmp = dateVal(a.dateAdded) - dateVal(b.dateAdded);
           break;
-        }
-        case 'risk': {
-          const aRisk = num(a.churnRisk);
-          const bRisk = num(b.churnRisk);
-          if (aRisk == null && bRisk == null) cmp = 0;
-          else if (aRisk == null) cmp = 1;
-          else if (bRisk == null) cmp = -1;
-          else cmp = aRisk - bRisk;
-          if (cmp === 0) {
-            const aDate = a.lastOrderAt ? new Date(a.lastOrderAt).getTime() : 0;
-            const bDate = b.lastOrderAt ? new Date(b.lastOrderAt).getTime() : 0;
-            cmp = aDate - bDate;
-          }
+        case 'lastActive':
+          cmp = dateVal(a.dateUpdated) - dateVal(b.dateUpdated);
           break;
-        }
+        case 'orders':
+          cmp =
+            (num(a.metrics?.totalOrdersCount) ?? -1) -
+            (num(b.metrics?.totalOrdersCount) ?? -1);
+          break;
+        case 'spend':
+          cmp =
+            (num(a.metrics?.totalSpend) ?? -1) - (num(b.metrics?.totalSpend) ?? -1);
+          break;
         default:
           cmp = 0;
       }
-
       return sortDir === 'asc' ? cmp : -cmp;
     };
 
@@ -148,10 +106,7 @@ export function CustomerTable({
       <TableHeader className="bg-[#f7f1ff]">
         <TableRow className="border-[#eadcff]">
           <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
-            <div className="flex items-center">
-              ID
-              <SortControl columnKey="id" />
-            </div>
+            #
           </TableHead>
           <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
             <div className="flex items-center">
@@ -167,18 +122,27 @@ export function CustomerTable({
           </TableHead>
           <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
             <div className="flex items-center">
-              Order total
-              <SortControl columnKey="orderTotal" />
+              Joined
+              <SortControl columnKey="joined" />
             </div>
           </TableHead>
           <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
             <div className="flex items-center">
-              Risk
-              <SortControl columnKey="risk" />
+              Last active
+              <SortControl columnKey="lastActive" />
             </div>
           </TableHead>
           <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
-            Segment
+            <div className="flex items-center">
+              Orders
+              <SortControl columnKey="orders" />
+            </div>
+          </TableHead>
+          <TableHead className="text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
+            <div className="flex items-center">
+              Spend
+              <SortControl columnKey="spend" />
+            </div>
           </TableHead>
           <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-[#7a5bcf]">
             Details
@@ -196,50 +160,70 @@ export function CustomerTable({
         {!loading && !hasData && (
           <TableRow>
             <TableCell colSpan={columnCount} className="text-sm text-slate-500">
-              No idle customers for this window.
+              No GHL customers found.
             </TableCell>
           </TableRow>
         )}
-        {sortedRows.map((row) => {
+        {sortedRows.map((row, index) => {
+          const displayName = row.name || nameFromEmail(row.email);
+          const quizSubmitted = row.tags?.includes('quiz submitted');
           return (
-            <Fragment key={row.customerId}>
+            <Fragment key={row.contactId}>
               <TableRow>
                 <TableCell className="text-sm text-slate-700 dark:text-slate-200">
-                  #{row.customerId}
+                  {index + 1}
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-1">
                     <span className="font-medium text-[#5b3ba4] dark:text-purple-100">
-                      {row.name || 'Unknown'}
+                      {displayName}
                     </span>
                     {row.phone && (
-                      <span className="text-xs text-slate-500">{formatPhone(row.phone)}</span>
+                      <span className="text-xs text-slate-500">
+                        {formatPhone(row.phone)}
+                      </span>
                     )}
-                    {row.tags?.includes('needs_medical_clearance') && (
-                      <Badge className="w-fit bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-100">
-                        Needs clearance
-                      </Badge>
+                    {row.loyalty?.pointsToNext != null && (
+                      <span className="text-[11px] text-slate-500">
+                        {formatPoints(row.loyalty.pointsToNext)} to next reward
+                      </span>
+                    )}
+                    {row.loyalty?.pointsToNext != null &&
+                      row.loyalty.pointsToNext <= 10 && (
+                        <Badge className="w-fit bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-100">
+                          Close to reward
+                        </Badge>
+                      )}
+                    {(quizSubmitted || row.tags?.includes('needs_medical_clearance')) && (
+                      <div className="flex flex-wrap gap-1 text-[10px] uppercase tracking-wide">
+                        {quizSubmitted && (
+                          <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-100">
+                            Quiz submitted
+                          </Badge>
+                        )}
+                        {row.tags?.includes('needs_medical_clearance') && (
+                          <Badge className="bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-100">
+                            Needs clearance
+                          </Badge>
+                        )}
+                      </div>
                     )}
                   </div>
                 </TableCell>
                 <TableCell className="text-sm text-slate-700 dark:text-slate-200">
-                  {row.email}
+                  {row.email || '—'}
                 </TableCell>
                 <TableCell className="text-sm text-slate-700 dark:text-slate-200">
-                  <div>Ordered: {formatDate(row.lastOrderAt)}</div>
-                  <div>Total: {formatMoney(row.lastOrderTotal)}</div>
+                  {formatDate(row.dateAdded)}
                 </TableCell>
                 <TableCell className="text-sm text-slate-700 dark:text-slate-200">
-                  {row.churnRisk != null ? `${row.churnRisk}/100` : '—'}
+                  {formatDate(row.dateUpdated)}
                 </TableCell>
-                <TableCell>
-                  {row.segment ? (
-                    <Badge className="bg-[#f0e5ff] text-[#5b3ba4] dark:bg-purple-900/60 dark:text-purple-50">
-                      {row.segment}
-                    </Badge>
-                  ) : (
-                    <span className="text-xs text-slate-500">—</span>
-                  )}
+                <TableCell className="text-sm text-slate-700 dark:text-slate-200">
+                  {row.metrics?.totalOrdersCount ?? '—'}
+                </TableCell>
+                <TableCell className="text-sm text-slate-700 dark:text-slate-200">
+                  {formatMoney(row.metrics?.totalSpend ?? null)}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
@@ -249,7 +233,7 @@ export function CustomerTable({
                       size="sm"
                       className="border-[#d9c7f5] text-[#5b3ba4] hover:bg-[#f0e5ff] dark:border-purple-900/50 dark:text-purple-100 dark:hover:bg-purple-900/60"
                     >
-                      <Link href={`/admin/customers/${row.customerId}`}>Details</Link>
+                      <Link href={`/admin/customers/${row.contactId}`}>Details</Link>
                     </Button>
                   </div>
                 </TableCell>
