@@ -59,3 +59,6 @@ apps/web/components/README.md
 AGENTS.md
 
 .pnpm-store/
+
+# Runtime event store written by the API (holds contact and message data)
+apps/api/data/

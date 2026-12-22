@@ -1,0 +1,144 @@
+{
+  "contacts": [
+    {
+      "id": "TestContact000000001",
+      "country": "US",
+      "address": "123 Example Street",
+      "source": "is microdosing for you ?",
+      "type": "lead",
+      "locationId": "TestLocation00000001",
+      "dnd": false,
+      "state": "NY",
+      "tags": [
+        "synthetic tag 1",
+        "synthetic tag 2",
+        "synthetic tag 3",
+        "synthetic tag 4",
+        "synthetic tag 5",
+        "synthetic tag 6",
+        "synthetic tag 7",
+        "synthetic tag 8"
+      ],
+      "dateAdded": "2025-01-01T00:00:00.000Z",
+      "dateUpdated": "2025-01-02T00:00:00.000Z",
+      "city": "Exampleville",
+      "firstName": "Test",
+      "lastName": "Contact",
+      "email": "test.contact@example.com",
+      "customFields": [
+        {
+          "id": "k39Jwjw2ajdqcAMXb9G6",
+          "value": 1
+        },
+        {
+          "id": "DOyN1Vbi3M6kvgNYh0rb",
+          "value": 1
+        },
+        {
+          "id": "bfHdMx0obAcsM5OPR4U4",
+          "value": "2025-01-01T00:00:00.000Z"
+        },
+        {
+          "id": "12uBQJixv9SGR36WOx0G",
+          "value": [
+            "Synthetic option"
+          ]
+        },
+        {
+          "id": "02OBhz4we4e7FprMTOD7",
+          "value": "Improving focus and productivity (synthetic answer)"
+        },
+        {
+          "id": "22Fq73xN52h4M7nkE2R2",
+          "value": "No"
+        },
+        {
+          "id": "51fZP5KDJZXSOSagc9Qy",
+          "value": "Structured (synthetic answer)"
+        },
+        {
+          "id": "73AwpmyzFYv3QPbviFKY",
+          "value": "Need guidance (synthetic answer)"
+        },
+        {
+          "id": "Ff3BdfNcaPjxQzvQVbwx",
+          "value": "New to this (synthetic answer)"
+        },
+        {
+          "id": "Q1IFJudAiTEFfFeaZjpD",
+          "value": "Moderate (synthetic answer)"
+        },
+        {
+          "id": "RFn96OcfxJ0YZVX2zHCx",
+          "value": [
+            "None of the above"
+          ]
+        },
+        {
+          "id": "RzoVk0gnnfDDsMS9hJSN",
+          "value": "Cognitive performance (synthetic answer)"
+        },
+        {
+          "id": "XDhKkQ6WohLtonu0EYT2",
+          "value": "Stress relief (synthetic answer)"
+        },
+        {
+          "id": "iAnfbO5r8rr8c5pieJt3",
+          "value": "Weekly (synthetic answer)"
+        },
+        {
+          "id": "jkp40LbD4NeO9odm2jr7",
+          "value": "Not interested (synthetic answer)"
+        },
+        {
+          "id": "q1VMnLavqNDJRTT7kDjI",
+          "value": "Physical exercise (synthetic answer)"
+        },
+        {
+          "id": "wVm4uLPaclfZermhduZk",
+          "value": "Not sure (synthetic answer)"
+        },
+        {
+          "id": "uMQiFfz1dWBDyYm4z7qh",
+          "value": "Result Field: A2 copy..."
+        },
+        {
+          "id": "A6OjiZfK7115X789VlVf",
+          "value": "Result Field: B1 copy..."
+        },
+        {
+          "id": "nUrBvoTRT4hffalhOP3h",
+          "value": "Result Field: B2 copy..."
+        },
+        {
+          "id": "3pHdzqtXG1Rulx32Qvya",
+          "value": "Result Field: B3 copy..."
+        },
+        {
+          "id": "kAtz3VXVxvT3PIgYh2G6",
+          "value": "Result Field: C1 copy..."
+        },
+        {
+          "id": "iiJK3jZGihMOQmdYymwn",
+          "value": "Result Field: C2 copy..."
+        },
+        {
+          "id": "GRh79361qAPe1bWbBoVt",
+          "value": "Result Field: C3 copy..."
+        },
+        {
+          "id": "RmLPtm4ecjtWike6XDfJ",
+          "value": "Result Field: D1 copy..."
+        },
+        {
+          "id": "zB3umwAM2SnXFnQLTXZ6",
+          "value": "Result Field: D2 copy..."
+        },
+        {
+          "id": "cQZTer0XeG1AMEckkBsT",
+          "value": "Result Field: E1 copy..."
+        }
+      ]
+    }
+  ]
+}
